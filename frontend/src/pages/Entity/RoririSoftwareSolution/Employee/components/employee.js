@@ -1,0 +1,28 @@
+const mockEmployees = [
+  { id: 'EMP001', name: 'John Smith', phone: '+1-555-0101', email: 'john.smith@company.com', status: 'Active' },
+  { id: 'EMP002', name: 'Sarah Johnson', phone: '+1-555-0102', email: 'sarah.johnson@company.com', status: 'Active' },
+  { id: 'EMP003', name: 'Michael Brown', phone: '+1-555-0103', email: 'michael.brown@company.com', status: 'Inactive' },
+  { id: 'EMP004', name: 'Emily Davis', phone: '+1-555-0104', email: 'emily.davis@company.com', status: 'Active' },
+  { id: 'EMP005', name: 'David Wilson', phone: '+1-555-0105', email: 'david.wilson@company.com', status: 'Active' },
+  { id: 'EMP006', name: 'Lisa Anderson', phone: '+1-555-0106', email: 'lisa.anderson@company.com', status: 'Inactive' },
+  { id: 'EMP007', name: 'James Taylor', phone: '+1-555-0107', email: 'james.taylor@company.com', status: 'Active' },
+  { id: 'EMP008', name: 'Jennifer Martinez', phone: '+1-555-0108', email: 'jennifer.martinez@company.com', status: 'Active' },
+  { id: 'EMP009', name: 'Robert Garcia', phone: '+1-555-0109', email: 'robert.garcia@company.com', status: 'Inactive' },
+  { id: 'EMP010', name: 'Amanda Miller', phone: '+1-555-0110', email: 'amanda.miller@company.com', status: 'Active' },
+  { id: 'EMP011', name: 'Christopher Lee', phone: '+1-555-0111', email: 'christopher.lee@company.com', status: 'Active' },
+  { id: 'EMP012', name: 'Michelle White', phone: '+1-555-0112', email: 'michelle.white@company.com', status: 'Inactive' },
+  { id: 'EMP013', name: 'Kevin Thompson', phone: '+1-555-0113', email: 'kevin.thompson@company.com', status: 'Active' },
+  { id: 'EMP014', name: 'Nicole Harris', phone: '+1-555-0114', email: 'nicole.harris@company.com', status: 'Active' },
+  { id: 'EMP015', name: 'Daniel Clark', phone: '+1-555-0115', email: 'daniel.clark@company.com', status: 'Inactive' },
+  { id: 'EMP016', name: 'Rachel Rodriguez', phone: '+1-555-0116', email: 'rachel.rodriguez@company.com', status: 'Active' },
+  { id: 'EMP017', name: 'Matthew Lewis', phone: '+1-555-0117', email: 'matthew.lewis@company.com', status: 'Active' },
+  { id: 'EMP018', name: 'Jessica Walker', phone: '+1-555-0118', email: 'jessica.walker@company.com', status: 'Inactive' },
+  { id: 'EMP019', name: 'Andrew Hall', phone: '+1-555-0119', email: 'andrew.hall@company.com', status: 'Active' },
+  { id: 'EMP020', name: 'Stephanie Young', phone: '+1-555-0120', email: 'stephanie.young@company.com', status: 'Active' },
+  { id: 'EMP021', name: 'Brian King', phone: '+1-555-0121', email: 'brian.king@company.com', status: 'Inactive' },
+  { id: 'EMP022', name: 'Ashley Scott', phone: '+1-555-0122', email: 'ashley.scott@company.com', status: 'Active' },
+  { id: 'EMP023', name: 'Ryan Green', phone: '+1-555-0123', email: 'ryan.green@company.com', status: 'Active' },
+  { id: 'EMP024', name: 'Samantha Adams', phone: '+1-555-0124', email: 'samantha.adams@company.com', status: 'Inactive' },
+  { id: 'EMP025', name: 'Tyler Baker', phone: '+1-555-0125', email: 'tyler.baker@company.com', status: 'Active' }
+];
+export { mockEmployees };

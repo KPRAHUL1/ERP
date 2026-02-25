@@ -1,0 +1,317 @@
+datasource db {
+  provider = "postgresql" // change to "mysql" if using MySQL
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Gender {
+  Male
+  Female
+  Other
+}
+
+enum BloodGroup {
+  A_Pos
+  A_Neg
+  B_Pos
+  B_Neg
+  AB_Pos
+  AB_Neg
+  O_Pos
+  O_Neg
+}
+
+// ---------------- PERSON / DEPT / ROLE ----------------
+
+model Person {
+  id          Int         @id @default(autoincrement())
+  name        String
+  dob         DateTime
+  gender      Gender
+  mobile      String      @unique
+  email       String      @unique
+  address     String?
+  blood_group BloodGroup?
+  image       String?
+  username    String      @unique
+  password    String
+  created_at  DateTime    @default(now())
+
+  departments         Person_Department[]
+  roles               Person_Role[]
+  trainee             Trainee[]
+  candidate           Candidate[]
+  payments            Payment[]
+  documents           Document[]
+  complaints_from     Complaint[]               @relation("ComplaintsFrom")
+  complaints_to       Complaint[]               @relation("ComplaintsTo")
+  meetingBookings     MeetingRoom[]             @relation("BookedBy")
+  meetingParticipants MeetingRoomParticipants[]
+}
+
+model Department {
+  id          Int                 @id @default(autoincrement())
+  name        String
+  description String?
+  persons     Person_Department[]
+}
+
+model Role {
+  id          Int           @id @default(autoincrement())
+  name        String
+  description String?
+  persons     Person_Role[]
+}
+
+model Person_Department {
+  id            Int @id @default(autoincrement())
+  person_id     Int
+  department_id Int
+
+  person     Person     @relation(fields: [person_id], references: [id])
+  department Department @relation(fields: [department_id], references: [id])
+
+  @@unique([person_id, department_id])
+}
+
+model Person_Role {
+  id        Int @id @default(autoincrement())
+  person_id Int
+  role_id   Int
+
+  person Person @relation(fields: [person_id], references: [id])
+  role   Role   @relation(fields: [role_id], references: [id])
+
+  @@unique([person_id, role_id])
+}
+
+// ---------------- TRAINEE ----------------
+
+model Trainee {
+  id                         Int      @id @default(autoincrement())
+  trainee_id                 String   @unique
+  person_id                  Int
+  joining_date               DateTime
+  mode                       String
+  trainee_status_first_level String
+
+  person  Person          @relation(fields: [person_id], references: [id])
+  courses TraineeCourse[]
+  family  TraineeDetails?
+  docs    TraineeDocs?
+}
+
+model TraineeCourse {
+  id         Int    @id @default(autoincrement())
+  traineeId  Int
+  courseId   Int
+  duration   Int
+  fees       Float
+  discount   Float
+  slotTiming String
+  batch      String
+  incharge   String
+
+  trainee Trainee @relation(fields: [traineeId], references: [id])
+  course  Course  @relation(fields: [courseId], references: [id])
+}
+
+model TraineeDetails {
+  id              Int     @id @default(autoincrement())
+  trainee_id      String  @unique
+  father_name     String
+  parent_number   String
+  college_name    String?
+  year_of_passout Int?
+  department      String?
+
+  trainee Trainee @relation(fields: [trainee_id], references: [trainee_id])
+}
+
+model TraineeDocs {
+  id                       Int     @id @default(autoincrement())
+  trainee_id               String  @unique
+  course_joining_letter    String?
+  course_completion_letter String?
+  achievement              String?
+
+  trainee Trainee @relation(fields: [trainee_id], references: [trainee_id])
+}
+
+// ---------------- CANDIDATE ----------------
+
+model Candidate {
+  id              Int     @id @default(autoincrement())
+  candidate_id    String  @unique
+  person_id       Int
+  degree          String
+  year_of_passout Int
+  domain          String?
+  github_account  String?
+  linked_account  String?
+
+  person     Person              @relation(fields: [person_id], references: [id])
+  fees       CandidateFees?
+  placement  CandidatePlacement?
+  placements Placement[]
+}
+
+model CandidateFees {
+  id           Int      @id @default(autoincrement())
+  candidate_id String   @unique
+  fees         Float
+  discount     Float?
+  joining_date DateTime
+  batch        String?
+  incharge     String?
+  mode         String?
+
+  candidate Candidate @relation(fields: [candidate_id], references: [candidate_id])
+}
+
+model CandidatePlacement {
+  id               Int    @id @default(autoincrement())
+  candidate_id     String @unique
+  placement_status String
+  salary           Float?
+
+  candidate Candidate @relation(fields: [candidate_id], references: [candidate_id])
+}
+
+// ---------------- PAYMENTS / DOCS ----------------
+
+model Payment {
+  id               Int      @id @default(autoincrement())
+  person_id        Int
+  name             String
+  total_amount     Float
+  balance_amount   Float
+  received_amount  Float
+  transaction_mode String
+  receipt_id       String
+  payment_date     DateTime
+  bill_pdf         String?
+
+  person Person @relation(fields: [person_id], references: [id])
+}
+
+model Document {
+  id          Int      @id @default(autoincrement())
+  person_id   Int
+  doc_type    String
+  file_path   String
+  uploaded_at DateTime @default(now())
+
+  person Person @relation(fields: [person_id], references: [id])
+}
+
+// ---------------- COMPLAINTS ----------------
+
+model Complaint {
+  id                Int      @id @default(autoincrement())
+  complaint_from    Int
+  complaint_to      Int
+  complaint_date    DateTime
+  complaint_details String
+
+  from    Person           @relation("ComplaintsFrom", fields: [complaint_from], references: [id])
+  to      Person           @relation("ComplaintsTo", fields: [complaint_to], references: [id])
+  replies ComplaintReply[]
+}
+
+model ComplaintReply {
+  id           Int      @id @default(autoincrement())
+  complaint_id Int
+  reply_text   String
+  reply_date   DateTime
+
+  complaint Complaint @relation(fields: [complaint_id], references: [id])
+}
+
+// ---------------- MEETING ROOMS ----------------
+
+model MeetingRoom {
+  id             Int    @id @default(autoincrement())
+  room_number    String
+  booking_status String @default("Available")
+  booking_by     Int?
+
+  bookedBy     Person?                   @relation("BookedBy", fields: [booking_by], references: [id])
+  participants MeetingRoomParticipants[]
+}
+
+model MeetingRoomParticipants {
+  id        Int @id @default(autoincrement())
+  room_id   Int
+  person_id Int
+
+  room   MeetingRoom @relation(fields: [room_id], references: [id])
+  person Person      @relation(fields: [person_id], references: [id])
+
+  @@unique([room_id, person_id])
+}
+
+// ---------------- COURSE STRUCTURE ------------- 
+
+model Course {
+  id         Int    @id @default(autoincrement())
+  courseName String
+  duration   Int
+
+  subjects       Subject[]
+  traineeCourses TraineeCourse[]
+}
+
+model Subject {
+  id               Int    @id @default(autoincrement())
+  course_id        Int
+  subject_name     String
+  subject_duration Int
+
+  course   Course     @relation(fields: [course_id], references: [id])
+  syllabus Syllabus[]
+}
+
+model Syllabus {
+  id            Int     @id @default(autoincrement())
+  subject_id    Int
+  syllabus_name String
+  description   String?
+  duration      Int?
+
+  subject Subject @relation(fields: [subject_id], references: [id])
+}
+
+// ---------------- PLACEMENT ----------------
+
+model Placement {
+  id              Int      @id @default(autoincrement())
+  candidateId     Int
+  companyId       Int
+  domain          String
+  company_name    String
+  place           String
+  salaryPerYear   Float
+  placementStatus String
+  registerDate    DateTime
+  deadlineDate    DateTime
+
+  candidate Candidate        @relation(fields: [candidateId], references: [id])
+  company   PlacementCompany @relation(fields: [companyId], references: [id])
+}
+
+model PlacementCompany {
+  id             Int     @id @default(autoincrement())
+  company_name   String
+  hr_contact     String?
+  job_offer      String?
+  placement_info String?
+  branches       String?
+  mou_status     String?
+
+  // 👇 Opposite relation added here
+  placements Placement[]
+}
